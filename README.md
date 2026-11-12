@@ -22,12 +22,12 @@ Rank 4 of 24 in the binning Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How EndLink works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-It builds a 920-dimension composition vector per contig from canonical 4-mers (centered raw, CLR, and dataset Z-scored CLR) and canonical 5-mers (CLR), weighted 0.8, 1.0, 1.0, and 0.7, plus GC.
-Coverage comes from the depth.tsv mean columns as log(depth + 0.3), a zero-sum log shape, and an L1 profile, and the variance columns set the depth standard errors in cluster merging; the BAM files are not used for depth.
-The BAMs give contig-end links: the .bai linear index locates the first and last 1500 bp of each contig, at most 6 BGZF blocks are read per window through a dlopen-loaded libz, and read pairs with mapq 15 or higher whose mate lies within 1500 bp of another contig end count as links; two or more pairs make an edge of weight min(1, 0.4 + 0.1 n).
-Exact suffix-prefix overlaps of 30 to 160 bp, found with a 16-mer seed table, add edges of weight 1.0 (50 bp or longer) or 0.6.
-Contigs of 2500 bp or longer (1000 bp if fewer than 10 qualify) form a k-nearest-neighbour graph (top 25, composition plus abundance distance below 0.72 with two or more samples and 0.62 with one, restricted to a GC window of 0.16 when more than 2000 core contigs exist), which a length-ordered label propagation of up to 15 iterations partitions under GC, depth, and 4-mer centroid guards.
-Up to 6 passes then merge clusters by GC, abundance, composition, depth z-score, and graph-link thresholds, clusters below 50 kb are dropped, and shorter contigs are recruited to the remaining bins in three graph-guided passes followed by a parallel composition-plus-abundance pass (distance below 0.90 or a margin rule).
+- Build 920-dimension composition vectors from canonical 4-mers and 5-mers, plus GC
+- Model depth.tsv means as log(depth + 0.3), a zero-sum log shape and an L1 profile
+- Extract links between contig ends from BAM read pairs with mapping quality of 15 or higher
+- Partition the graph of 25 nearest neighbors by length-ordered label propagation for up to 15 iterations
+- Merge clusters in up to 6 passes under GC, abundance, composition, depth z-score and graph-link thresholds
+- Recruit shorter contigs into bins retained after dropping clusters below 50 kb
 
 ## Design compared with established tools
 
