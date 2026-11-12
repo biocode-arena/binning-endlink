@@ -359,7 +359,7 @@
 <circle cx="444" cy="954.506" r="1.5" fill="#d5dde1"/>
 </g>
 <g data-method="clustering_core/mixture_model_clustering/variational_bayes_gmm">
-<text x="240" y="974.826" font-size="12" fill="#202c3a" text-anchor="end" font-weight="400">Variational bayes GMM</text>
+<text x="240" y="974.826" font-size="12" fill="#202c3a" text-anchor="end" font-weight="400">Variational Bayes GMM</text>
 <circle cx="268" cy="970.506" r="1.5" fill="#d5dde1"/>
 <circle cx="316" cy="970.506" r="1.5" fill="#d5dde1"/>
 <circle cx="348" cy="970.506" r="1.5" fill="#d5dde1"/>
