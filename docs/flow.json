@@ -1,0 +1,1361 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "EndLink",
+  "category": "binning",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/binner.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA",
+      "read": true
+    },
+    {
+      "id": "depth",
+      "label": "Depth table",
+      "format": "mean and variance",
+      "read": true
+    },
+    {
+      "id": "bams",
+      "label": "BAM manifest",
+      "format": "paths or -",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bins",
+      "label": "Bin labels",
+      "format": "contig and bin TSV"
+    }
+  ],
+  "stages": [
+    {
+      "id": "encode",
+      "title": "Read and encode contigs",
+      "detail": "GC and 920 normalised 4-/5-mer features: centred frequencies and log ratios.",
+      "methods": [
+        "composition_features/kmer_profile/multi_k",
+        "composition_features/composition_summary/gc_content"
+      ],
+      "condition": null,
+      "drops": "contigs absent from depth table",
+      "reads": [
+        "depth",
+        "contigs",
+        "bams"
+      ],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            597,
+            597
+          ],
+          "snippet": "std::ifstream df(depth_path);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            650,
+            650
+          ],
+          "snippet": "std::ifstream cf(contigs_path);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            665,
+            665
+          ],
+          "snippet": "if (it != name_to_idx.end()) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            678,
+            678
+          ],
+          "snippet": "lens[i] = static_cast<double>(seqs[i].size());"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            684,
+            684
+          ],
+          "snippet": "std::ifstream bf(bams_manifest);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            729,
+            729
+          ],
+          "snippet": "c4[ktables.k4_map[kmer & 255]]++;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            732,
+            732
+          ],
+          "snippet": "c5[ktables.k5_map[kmer]]++;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            740,
+            740
+          ],
+          "snippet": "gc_all[i] = static_cast<float>(gc_cnt) / static_cast<float>(valid_bases);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            752,
+            752
+          ],
+          "snippet": "float f = (static_cast<float>(c4[d]) + 0.5f) * inv_sum4;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            764,
+            764
+          ],
+          "snippet": "clr4_row[d] -= log_mean4;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            774,
+            774
+          ],
+          "snippet": "float f = (static_cast<float>(c5[d]) + 0.25f) * inv_sum5;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            795,
+            795
+          ],
+          "snippet": "double w = std::min(lens[i], 25000.0);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            817,
+            817
+          ],
+          "snippet": "inv_std_clr4[d] = static_cast<float>(1.0 / std::sqrt(var_clr4[d] / w_sum + 1e-4));"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            843,
+            843
+          ],
+          "snippet": "emb_row[d] = 0.8f * u4_row[d];"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            844,
+            844
+          ],
+          "snippet": "emb_row[N_K4 + d] = 1.0f * (clr4_row[d] * inv_clr4);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            845,
+            845
+          ],
+          "snippet": "emb_row[2 * N_K4 + d] = 1.0f * (z_buf[d] * inv_z);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            848,
+            848
+          ],
+          "snippet": "emb_row[3 * N_K4 + d] = 0.7f * clr5_row[d];"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            853,
+            853
+          ],
+          "snippet": "for (int d = 0; d < EMB_DIM; ++d) emb_row[d] *= inv_tot;"
+        }
+      ]
+    },
+    {
+      "id": "overlaps",
+      "title": "Link overlapping ends",
+      "detail": "Match exact 30–160 nt ends on either strand using 16-mer seeds; weights 0.6 or 1.",
+      "methods": [
+        "auxiliary_evidence/sequence_overlap/end_overlap_links"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            472,
+            472
+          ],
+          "snippet": "constexpr int K_SEED = 16;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            473,
+            473
+          ],
+          "snippet": "constexpr int MIN_OVL = 30;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            474,
+            474
+          ],
+          "snippet": "constexpr int MAX_OVL = 160;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            524,
+            524
+          ],
+          "snippet": "for (int strand_i = 0; strand_i < 2; ++strand_i) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            533,
+            533
+          ],
+          "snippet": "if (it->second.size() > 64) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            541,
+            541
+          ],
+          "snippet": "std::memcmp(sj.data(), suf, k) == 0) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            863,
+            863
+          ],
+          "snippet": "extract_assembly_overlaps(seqs, ktables, ovls);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            893,
+            893
+          ],
+          "snippet": "add_graph_edge(u, v, 1.0f);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            895,
+            895
+          ],
+          "snippet": "add_graph_edge(u, v, 0.6f);"
+        }
+      ]
+    },
+    {
+      "id": "pairs",
+      "title": "Add read-pair links",
+      "detail": "Scan 1,500 bp end windows; MAPQ ≥15; ≥2 links give weight min(1, 0.4 + 0.1 × count).",
+      "methods": [],
+      "condition": "If BAMs are listed",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            238,
+            238
+          ],
+          "snippet": "if (!zlib_api.ok || bam_paths.empty()) return;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            239,
+            239
+          ],
+          "snippet": "constexpr int W = 1500;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            240,
+            240
+          ],
+          "snippet": "constexpr int MAX_BLOCKS_PER_WIN = 6;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            254,
+            254
+          ],
+          "snippet": "if (ref_intvs.empty()) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            256,
+            256
+          ],
+          "snippet": "FILE* fp = std::fopen(bam_path.c_str(), \"rb\");"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            375,
+            375
+          ],
+          "snippet": "wins[n_wins++] = {v0, 0, std::min<int32_t>(l_ref, W)};"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            387,
+            387
+          ],
+          "snippet": "wins[n_wins++] = {ve, std::max<int32_t>(0, l_ref - W), l_ref};"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            447,
+            447
+          ],
+          "snippet": "(flag & 2304) == 0 && mapq >= 15) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            450,
+            450
+          ],
+          "snippet": "if (c2_idx >= 0 && c2_idx != c_idx && (next_pos < W || next_pos > l2 - W)) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            451,
+            451
+          ],
+          "snippet": "local_links[b_idx][pack_pair(c_idx, c2_idx)] += 1;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            869,
+            869
+          ],
+          "snippet": "if (!bam_paths.empty()) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            870,
+            870
+          ],
+          "snippet": "extract_bam_links_all(bam_paths, name_to_idx, zlib_api, bam_links);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            899,
+            899
+          ],
+          "snippet": "if (kv.second >= 2) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            902,
+            902
+          ],
+          "snippet": "float w_b = std::min(1.0f, 0.4f + 0.1f * static_cast<float>(kv.second));"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            903,
+            903
+          ],
+          "snippet": "add_graph_edge(u, v, w_b);"
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Encode sample depth",
+      "detail": "Use ln(depth + 0.3), mean-centred logs and sum-normalised depths with pseudocount 0.05.",
+      "methods": [
+        "coverage_features/absolute_depth/log_mean",
+        "coverage_features/relative_profile/normalised_profile"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            917,
+            917
+          ],
+          "snippet": "log_depth[i] = std::log(0.3f);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            930,
+            930
+          ],
+          "snippet": "float ld = std::log(d_row[s] + 0.3f);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            935,
+            935
+          ],
+          "snippet": "lm /= static_cast<float>(M);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            936,
+            936
+          ],
+          "snippet": "float inv_l1 = 1.0f / (td + 0.05f * M);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            938,
+            938
+          ],
+          "snippet": "ls_row[s] = ld_row[s] - lm;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            939,
+            939
+          ],
+          "snippet": "lp_row[s] = (d_row[s] + 0.05f) * inv_l1;"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "title": "Select the core contigs",
+      "detail": "Use ≥2,500 bp; if fewer than 10, use ≥1,000 bp; if empty, use all. Bridge two-link contigs.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            981,
+            981
+          ],
+          "snippet": "if (lens[i] >= 2500.0) core_idx.push_back(i);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            983,
+            983
+          ],
+          "snippet": "if (core_idx.size() < 10) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            986,
+            986
+          ],
+          "snippet": "if (lens[i] >= 1000.0) core_idx.push_back(i);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            989,
+            989
+          ],
+          "snippet": "if (core_idx.empty()) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            990,
+            990
+          ],
+          "snippet": "for (int i = 0; i < N; ++i) core_idx.push_back(i);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1021,
+            1021
+          ],
+          "snippet": "if (graph_adj[u].size() > 3) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1025,
+            1025
+          ],
+          "snippet": "if (p_v > p_u && graph_adj[v].size() <= 3) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1032,
+            1032
+          ],
+          "snippet": "if (graph_adj[x].size() == 2) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1038,
+            1038
+          ],
+          "snippet": "float w = 0.85f * std::min(graph_adj[x][0].weight, graph_adj[x][1].weight);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1039,
+            1039
+          ],
+          "snippet": "add_core_graph_edge(p_u, p_v, w);"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "Score contig pairs",
+      "detail": "Add composition and weighted depth distances; compatible links reduce distance by up to 38 %.",
+      "methods": [
+        "distance/heuristic_distance/weighted_feature_distance",
+        "auxiliary_evidence/read_pair_links/soft_link_evidence"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            965,
+            965
+          ],
+          "snippet": "out_prof_diff = 0.6f * sl_diff + 0.4f * sp_diff;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            972,
+            972
+          ],
+          "snippet": "out_abund_dist = both_zero ? 0.25f : (0.55f * out_abs_log_diff + 1.25f * out_prof_diff);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            974,
+            974
+          ],
+          "snippet": "out_abund_dist = both_zero ? 0.14f : (0.90f * out_abs_log_diff);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1046,
+            1046
+          ],
+          "snippet": "float abund_weight = (M >= 2) ? 1.8f : 1.55f;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1068,
+            1068
+          ],
+          "snippet": "if (n_core > 2000) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1088,
+            1088
+          ],
+          "snippet": "compute_abund_metrics(ld_i, ls_i, lp_i, td_i, ld_j, ls_j, lp_j, td_j, al_diff, p_diff, ab_dist);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1102,
+            1102
+          ],
+          "snippet": "float c_dist = (2.0f - 2.0f * sim > 0.0f) ? std::sqrt(2.0f - 2.0f * sim) : 0.0f;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1103,
+            1103
+          ],
+          "snippet": "float d = c_dist + abund_weight * ab_dist;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1104,
+            1104
+          ],
+          "snippet": "if (graph_w > 0.0f && al_diff < 0.35f && p_diff < 0.15f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1105,
+            1105
+          ],
+          "snippet": "d *= (1.0f - 0.38f * graph_w);"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Build the neighbour graph",
+      "detail": "Keep 25 neighbours below 0.72 (≥2 samples) or 0.62; weight exp(−(d/0.35)²).",
+      "methods": [
+        "graph_construction/similarity_graph/knn_graph"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1045,
+            1045
+          ],
+          "snippet": "float edge_thresh = (M >= 2) ? 0.72f : 0.62f;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1047,
+            1047
+          ],
+          "snippet": "constexpr int TOP_K = 25;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1107,
+            1107
+          ],
+          "snippet": "if (d < edge_thresh) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1108,
+            1108
+          ],
+          "snippet": "cand.push_back({d, p_j});"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1131,
+            1131
+          ],
+          "snippet": "std::nth_element(cand.begin(), cand.begin() + TOP_K, cand.end());"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1132,
+            1132
+          ],
+          "snippet": "cand.resize(TOP_K);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1137,
+            1137
+          ],
+          "snippet": "float w_ij = std::exp(-(pr.first / 0.35f) * (pr.first / 0.35f));"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1150,
+            1150
+          ],
+          "snippet": "if (wt > e.weight) e.weight = wt;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1156,
+            1156
+          ],
+          "snippet": "add_sym(adj_core[p_i], p_j, w);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1157,
+            1157
+          ],
+          "snippet": "add_sym(adj_core[p_j], p_i, w);"
+        }
+      ]
+    },
+    {
+      "id": "cluster",
+      "title": "Propagate community labels",
+      "detail": "Up to 15 sweeps in length order; moves require more edge weight and compatible centroids.",
+      "methods": [
+        "clustering_core/graph_community_detection/label_propagation"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1164,
+            1164
+          ],
+          "snippet": "std::iota(labels_core.begin(), labels_core.end(), 0);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1169,
+            1169
+          ],
+          "snippet": "return lens[core_idx[a]] > lens[core_idx[b]];"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1193,
+            1193
+          ],
+          "snippet": "float max_comm_al_diff = (M >= 2) ? 0.30f : 0.14f;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1194,
+            1194
+          ],
+          "snippet": "float max_comm_cdist4 = (M >= 2) ? 0.56f : 0.45f;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1196,
+            1196
+          ],
+          "snippet": "for (int iter = 0; iter < 15; ++iter) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1231,
+            1231
+          ],
+          "snippet": "if (w_c > best_w * 1.001f && comm_w_sum[cand_c] > 0.0) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1234,
+            1234
+          ],
+          "snippet": "if (std::fabs(gc_all[c_i] - cand_gc) > 0.085f) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1243,
+            1243
+          ],
+          "snippet": "if (al_diff > max_comm_al_diff) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1256,
+            1256
+          ],
+          "snippet": "if (cdist4 > max_comm_cdist4) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1280,
+            1280
+          ],
+          "snippet": "labels_core[p_i] = best_c;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1284,
+            1284
+          ],
+          "snippet": "if (!changed) break;"
+        }
+      ]
+    },
+    {
+      "id": "noise",
+      "title": "Estimate depth uncertainty",
+      "detail": "Take max(within, between) error variance; add squared SD floor 0.015 × mean + 0.05.",
+      "methods": [
+        "noise_model/depth_uncertainty/sampling_error_of_mean"
+      ],
+      "condition": "If samples exist",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1367,
+            1367
+          ],
+          "snippet": "double se2_bet = (n_eff > 1.2) ? (var_between[s] / (n_eff - 1.0)) : (0.03 * md * md);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1368,
+            1368
+          ],
+          "snippet": "double se2_wit = mean_var[s] / std::max(1.0, w_tot / 400.0);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1369,
+            1369
+          ],
+          "snippet": "double floor_sd = 0.015 * md + 0.05;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1370,
+            1370
+          ],
+          "snippet": "st.se_depth[s] = static_cast<float>(std::sqrt(std::max(se2_bet, se2_wit) + floor_sd * floor_sd));"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1389,
+            1389
+          ],
+          "snippet": "float se = std::sqrt(sa.se_depth[s] * sa.se_depth[s] + sb.se_depth[s] * sb.se_depth[s] + 1e-6f);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1390,
+            1390
+          ],
+          "snippet": "z_sum += diff / se;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1392,
+            1392
+          ],
+          "snippet": "return z_sum / static_cast<float>(M);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1398,
+            1398
+          ],
+          "snippet": "stats[k] = get_cluster_stats(cluster_lists[k]);"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "Merge and retain core bins",
+      "detail": "Up to 6 passes: merge by composition, GC, depth and links; keep ≥50 kb bins, else first 10.",
+      "methods": [
+        "auxiliary_evidence/read_pair_links/soft_link_evidence",
+        "refinement/merge/rule_threshold_merge"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1400,
+            1400
+          ],
+          "snippet": "for (int pass = 0; pass < 6; ++pass) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1431,
+            1431
+          ],
+          "snippet": "if (gc_diff > 0.08f) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1439,
+            1439
+          ],
+          "snippet": "if (al_diff > 0.16f) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1442,
+            1442
+          ],
+          "snippet": "float z_depth = compute_cluster_depth_z(sa, sb);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1450,
+            1450
+          ],
+          "snippet": "if (c_dist < 0.43f && al_diff < 0.15f && p_diff < 0.058f && z_depth < 3.0f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1452,
+            1452
+          ],
+          "snippet": "} else if (c_dist < 0.52f && gc_diff < 0.035f && al_diff < 0.055f && p_diff < 0.032f && z_depth < 1.75f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1454,
+            1454
+          ],
+          "snippet": "} else if (g_links >= 0.8f && c_dist < 0.56f && al_diff < 0.14f && p_diff < 0.06f && z_depth < 2.8f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1459,
+            1459
+          ],
+          "snippet": "if (c_dist < 0.34f || (g_links >= 0.8f && c_dist < 0.44f)) do_merge = true;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1461,
+            1461
+          ],
+          "snippet": "if (c_dist < 0.36f && al_diff < 0.09f && z_depth < 1.85f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1463,
+            1463
+          ],
+          "snippet": "} else if (g_links >= 0.8f && c_dist < 0.46f && al_diff < 0.11f && z_depth < 2.2f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1481,
+            1481
+          ],
+          "snippet": "cluster_lists[a].insert(cluster_lists[a].end(), cluster_lists[b].begin(), cluster_lists[b].end());"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1483,
+            1483
+          ],
+          "snippet": "stats[a] = get_cluster_stats(cluster_lists[a]);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1501,
+            1501
+          ],
+          "snippet": "if (!any_merged) break;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1507,
+            1507
+          ],
+          "snippet": "if (cluster_bp(cl) >= 50000.0) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1511,
+            1511
+          ],
+          "snippet": "if (valid_bins.empty()) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1512,
+            1512
+          ],
+          "snippet": "for (size_t k = 0; k < std::min<size_t>(10, cluster_lists.size()); ++k) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1513,
+            1513
+          ],
+          "snippet": "valid_bins.push_back(cluster_lists[k]);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1527,
+            1527
+          ],
+          "snippet": "bin_stats[b_id] = get_cluster_stats(valid_bins[b_id]);"
+        }
+      ]
+    },
+    {
+      "id": "linked",
+      "title": "Recruit linked contigs",
+      "detail": "Use neighbour-bin votes and depth gates; multiple bins compete on a score below 0.85.",
+      "methods": [
+        "refinement/recruitment/neighbour_vote"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1531,
+            1531
+          ],
+          "snippet": "for (int pass = 0; pass < 3; ++pass) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1534,
+            1534
+          ],
+          "snippet": "if (contig_to_bin[i] >= 0) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1535,
+            1535
+          ],
+          "snippet": "if (graph_adj[i].empty()) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1544,
+            1544
+          ],
+          "snippet": "nb.second += ge.weight;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1560,
+            1560
+          ],
+          "snippet": "if (nbr_bins.size() == 1) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1563,
+            1563
+          ],
+          "snippet": "if (M >= 2 && td_i >= 0.5f && sb.tot_depth >= 0.5f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1570,
+            1570
+          ],
+          "snippet": "if (p_diff < 0.22f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1576,
+            1576
+          ],
+          "snippet": "contig_to_bin[i] = b_id;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1595,
+            1595
+          ],
+          "snippet": "float sc = c_dist + 2.0f * prof_term - 0.1f * w_g;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1601,
+            1601
+          ],
+          "snippet": "if (best_b >= 0 && best_score < 0.85f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1608,
+            1608
+          ],
+          "snippet": "if (newly_assigned == 0) break;"
+        }
+      ]
+    },
+    {
+      "id": "assign",
+      "title": "Assign remaining contigs",
+      "detail": "Use nearest centroid if distance <0.90; relax with depth and margin gates. Write labels.",
+      "methods": [
+        "refinement/recruitment/centroid_assignment"
+      ],
+      "condition": null,
+      "drops": "contigs still unassigned",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1614,
+            1614
+          ],
+          "snippet": "if (contig_to_bin[i] >= 0) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1639,
+            1639
+          ],
+          "snippet": "float al_wt = (td_i > 1.6f * sb.tot_depth && p_diff < 0.068f) ? 0.08f : 0.35f;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1640,
+            1640
+          ],
+          "snippet": "abund_term = 1.8f * p_diff + al_wt * std::min(al_diff, 0.8f);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1642,
+            1642
+          ],
+          "snippet": "abund_term = bz ? 0.22f : (1.1f * al_diff);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1646,
+            1646
+          ],
+          "snippet": "float c_dist = comp_dist_from_emb(emb_i, sb.emb.data());"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1647,
+            1647
+          ],
+          "snippet": "float d = c_dist + abund_term;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1660,
+            1660
+          ],
+          "snippet": "if (best_d < 0.90f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1662,
+            1662
+          ],
+          "snippet": "} else if (M >= 2 && !best_bz && best_d < 1.08f && best_al_diff < 0.14f && best_p_diff < 0.075f && (second_best_d - best"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1664,
+            1664
+          ],
+          "snippet": "} else if (M == 1 && !best_bz && best_d < 1.03f && best_al_diff < 0.10f && (second_best_d - best_d) > 0.05f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1666,
+            1666
+          ],
+          "snippet": "} else if (best_bz && best_d < 0.98f && (second_best_d - best_d) > 0.05f) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1679,
+            1679
+          ],
+          "snippet": "if (contig_to_bin[i] >= 0) {"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1680,
+            1680
+          ],
+          "snippet": "std::fprintf(out_fp, \"%s\\tbin_%d\\n\", names[i].c_str(), contig_to_bin[i] + 1);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "encode"
+    ],
+    [
+      "overlaps"
+    ],
+    [
+      "pairs"
+    ],
+    [
+      "coverage"
+    ],
+    [
+      "core"
+    ],
+    [
+      "distance"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "cluster"
+    ],
+    [
+      "noise"
+    ],
+    [
+      "merge"
+    ],
+    [
+      "linked"
+    ],
+    [
+      "assign"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 10,
+      "last_row": 10,
+      "label": "Up to 3 recruitment passes"
+    }
+  ],
+  "bypass": [
+    {
+      "from": "core",
+      "to": "linked",
+      "label": "Non-core contigs"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1627" viewBox="0 0 480 1627" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How EndLink works</title>
+<desc id="figure-description">EndLink, binning: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1626" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">EndLink</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">binning · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="1259" width="332" height="125" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M174,243 V267" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,356 V380" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,469 V493" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,582 V606" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,674 V698" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,787 V811" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,900 V924" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1013 V1037" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1126 V1150" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1239 V1287" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1376 V1408" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1515 V1539" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M86.6667,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="contigs"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="depth"/>
+<path d="M393.333,112 H324 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="bams"/>
+<path d="M332,640 H348 V1331.5 H332" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-bypass="0"/>
+<text x="356" y="989.71" font-size="11" fill="#56657a">Non-core contigs</text>
+<rect x="34" y="1265" width="153.178" height="16" fill="#edf2f3"/>
+<path d="M27,1270 A6,6 0 1,0 28,1275 M27,1270 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="1276.96" font-size="11" fill="#56657a">Up to 3 recruitment passes</text>
+<g data-stage="encode">
+<rect x="16" y="136" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="155.96" font-size="11" fill="#56657a" font-weight="600">Composition features</text>
+<text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Read and encode contigs</text>
+<text x="28" y="198.32" font-size="12" fill="#56657a">GC and 920 normalised 4-/5-mer features:</text>
+<text x="28" y="213.32" font-size="12" fill="#56657a">centred frequencies and log ratios.</text>
+<text x="28" y="227.96" font-size="11" fill="#56657a">Drops: contigs absent from depth table</text>
+</g>
+<g data-stage="overlaps">
+<rect x="16" y="267" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="279" width="8" height="8" transform="rotate(45 32 283)" fill="#D55E00"/>
+<text x="40" y="286.96" font-size="11" fill="#56657a" font-weight="600">Auxiliary evidence</text>
+<text x="28" y="309.04" font-size="14" fill="#202c3a" font-weight="600">Link overlapping ends</text>
+<text x="28" y="329.32" font-size="12" fill="#56657a">Match exact 30–160 nt ends on either strand</text>
+<text x="28" y="344.32" font-size="12" fill="#56657a">using 16-mer seeds; weights 0.6 or 1.</text>
+</g>
+<g data-stage="pairs">
+<rect x="16" y="380" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="399.96" font-size="11" fill="#56657a" font-weight="600">If BAMs are listed</text>
+<text x="28" y="422.04" font-size="14" fill="#202c3a" font-weight="600">Add read-pair links</text>
+<text x="28" y="442.32" font-size="12" fill="#56657a">Scan 1,500 bp end windows; MAPQ ≥15; ≥2</text>
+<text x="28" y="457.32" font-size="12" fill="#56657a">links give weight min(1, 0.4 + 0.1 × count).</text>
+</g>
+<g data-stage="coverage">
+<rect x="16" y="493" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="512.96" font-size="11" fill="#56657a" font-weight="600">Coverage features</text>
+<text x="28" y="535.04" font-size="14" fill="#202c3a" font-weight="600">Encode sample depth</text>
+<text x="28" y="555.32" font-size="12" fill="#56657a">Use ln(depth + 0.3), mean-centred logs and</text>
+<text x="28" y="570.32" font-size="12" fill="#56657a">sum-normalised depths with pseudocount 0.05.</text>
+</g>
+<g data-stage="core">
+<rect x="16" y="606" width="316" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="627.04" font-size="14" fill="#202c3a" font-weight="600">Select the core contigs</text>
+<text x="28" y="647.32" font-size="12" fill="#56657a">Use ≥2,500 bp; if fewer than 10, use ≥1,000 bp;</text>
+<text x="28" y="662.32" font-size="12" fill="#56657a">if empty, use all. Bridge two-link contigs.</text>
+</g>
+<g data-stage="distance">
+<rect x="16" y="698" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="710" width="8" height="8" transform="rotate(45 32 714)" fill="#D55E00"/>
+<text x="40" y="717.96" font-size="11" fill="#56657a" font-weight="600">Auxiliary evidence · Distance</text>
+<text x="28" y="740.04" font-size="14" fill="#202c3a" font-weight="600">Score contig pairs</text>
+<text x="28" y="760.32" font-size="12" fill="#56657a">Add composition and weighted depth distances;</text>
+<text x="28" y="775.32" font-size="12" fill="#56657a">compatible links reduce distance by up to 38 %.</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="811" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="830.96" font-size="11" fill="#56657a" font-weight="600">Graph construction</text>
+<text x="28" y="853.04" font-size="14" fill="#202c3a" font-weight="600">Build the neighbour graph</text>
+<text x="28" y="873.32" font-size="12" fill="#56657a">Keep 25 neighbours below 0.72 (≥2 samples) or</text>
+<text x="28" y="888.32" font-size="12" fill="#56657a">0.62; weight exp(−(d/0.35)²).</text>
+</g>
+<g data-stage="cluster">
+<rect x="16" y="924" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="943.96" font-size="11" fill="#56657a" font-weight="600">Clustering core</text>
+<text x="28" y="966.04" font-size="14" fill="#202c3a" font-weight="600">Propagate community labels</text>
+<text x="28" y="986.32" font-size="12" fill="#56657a">Up to 15 sweeps in length order; moves require</text>
+<text x="28" y="1001.32" font-size="12" fill="#56657a">more edge weight and compatible centroids.</text>
+</g>
+<g data-stage="noise">
+<rect x="16" y="1037" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1049" width="8" height="8" transform="rotate(45 32 1053)" fill="#D55E00"/>
+<text x="40" y="1056.96" font-size="11" fill="#56657a" font-weight="600">Noise model · If samples exist</text>
+<text x="28" y="1079.04" font-size="14" fill="#202c3a" font-weight="600">Estimate depth uncertainty</text>
+<text x="28" y="1099.32" font-size="12" fill="#56657a">Take max(within, between) error variance; add</text>
+<text x="28" y="1114.32" font-size="12" fill="#56657a">squared SD floor 0.015 × mean + 0.05.</text>
+</g>
+<g data-stage="merge">
+<rect x="16" y="1150" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1169.96" font-size="11" fill="#56657a" font-weight="600">Auxiliary evidence · Refinement</text>
+<text x="28" y="1192.04" font-size="14" fill="#202c3a" font-weight="600">Merge and retain core bins</text>
+<text x="28" y="1212.32" font-size="12" fill="#56657a">Up to 6 passes: merge by composition, GC,</text>
+<text x="28" y="1227.32" font-size="12" fill="#56657a">depth and links; keep ≥50 kb bins, else first 10.</text>
+</g>
+<g data-stage="linked">
+<rect x="16" y="1287" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1306.96" font-size="11" fill="#56657a" font-weight="600">Refinement</text>
+<text x="28" y="1329.04" font-size="14" fill="#202c3a" font-weight="600">Recruit linked contigs</text>
+<text x="28" y="1349.32" font-size="12" fill="#56657a">Use neighbour-bin votes and depth gates;</text>
+<text x="28" y="1364.32" font-size="12" fill="#56657a">multiple bins compete on a score below 0.85.</text>
+</g>
+<g data-stage="assign">
+<rect x="16" y="1408" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1427.96" font-size="11" fill="#56657a" font-weight="600">Refinement</text>
+<text x="28" y="1450.04" font-size="14" fill="#202c3a" font-weight="600">Assign remaining contigs</text>
+<text x="28" y="1470.32" font-size="12" fill="#56657a">Use nearest centroid if distance &lt;0.90; relax</text>
+<text x="28" y="1485.32" font-size="12" fill="#56657a">with depth and margin gates. Write labels.</text>
+<text x="28" y="1499.96" font-size="11" fill="#56657a">Drops: contigs still unassigned</text>
+</g>
+<g data-input="contigs">
+<rect x="16" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="86.6667" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="86.6667" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g data-input="depth">
+<rect x="169.333" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Depth table</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">mean and variance</text>
+</g>
+<g data-input="bams">
+<rect x="322.667" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="393.333" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">BAM manifest</text>
+<text x="393.333" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">paths or -</text>
+</g>
+<g>
+<rect x="16" y="1539" width="316" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="174" y="1559.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Bin labels</text>
+<text x="174" y="1576.96" font-size="11" fill="#56657a" text-anchor="middle">contig and bin TSV</text>
+</g>
+<rect x="16" y="1605" width="8" height="8" transform="rotate(45 20 1609)" fill="#D55E00"/>
+<text x="30" y="1612.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>
